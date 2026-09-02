@@ -139,8 +139,8 @@ module.exports = class ExpressOIDC extends EventEmitter {
     }, options);
 
     // Build redirect uri unless explicitly set
-    options.loginRedirectUri = loginRedirectUri || (new URL(options.routes.loginCallback.path, options.appBaseUrl)).href;
-    options.logoutRedirectUri = logoutRedirectUri || (new URL(options.routes.logoutCallback.path, options.appBaseUrl)).href;
+    options.loginRedirectUri = loginRedirectUri || oidcUtil.resolveUrl(options.appBaseUrl, options.routes.loginCallback.path);
+    options.logoutRedirectUri = logoutRedirectUri || oidcUtil.resolveUrl(options.appBaseUrl, options.routes.logoutCallback.path);
 
     // Validate the redirect_uri param
     if (!options.loginRedirectUri) {

@@ -165,6 +165,31 @@ describe('new ExpressOIDC()', () => {
     expect(createInstance).toThrow(errorMsg);
   });
 
+  it('should preserve issuer path when fetching openid-configuration', done => {
+    const discoverSpy = jest.spyOn(Issuer, 'discover');
+    nock('https://foo.app')
+    .get('/oauth2/default/.well-known/openid-configuration')
+    .reply(200, {
+      issuer: 'https://foo.app/oauth2/default'
+    });
+
+    new ExpressOIDC({
+      ...minimumConfig,
+      issuer: 'https://foo.app/oauth2/default'
+    })
+    .on('error', err => {
+      discoverSpy.mockRestore();
+      done(err);
+    })
+    .on('ready', () => {
+      expect(discoverSpy).toHaveBeenCalledWith(
+        'https://foo.app/oauth2/default/.well-known/openid-configuration'
+      );
+      discoverSpy.mockRestore();
+      done();
+    });
+  });
+
   it('should set the HTTP timeout to 10 seconds and use the default agent', done => {
     mockWellKnown();
     new ExpressOIDC({

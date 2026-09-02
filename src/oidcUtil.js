@@ -23,6 +23,14 @@ const custom = OpenIdClient.custom;
 
 const oidcUtil = module.exports;
 
+function resolveUrl(base, path) {
+  const baseUrl = base.endsWith('/') ? base : `${base}/`;
+  const relativePath = String(path).replace(/^\//, '');
+  return new URL(relativePath, baseUrl).href;
+}
+
+oidcUtil.resolveUrl = resolveUrl;
+
 function customizeUserAgent(options) {
   /**
    * Parse out the default user agent for the openid-client library, which currently looks like:
@@ -81,7 +89,7 @@ oidcUtil.createClient = context => {
     return options;
   };
 
-  return Issuer.discover((new URL('/.well-known/openid-configuration', issuer)).href)
+  return Issuer.discover(resolveUrl(issuer, '.well-known/openid-configuration'))
   .then((iss) => {
     const client = new iss.Client({
       client_id,
@@ -160,7 +168,7 @@ oidcUtil.ensureAuthenticated = (context, options = {}) => {
         let url = options.redirectTo;
         if (!url) {
           const loginPath = context.options.routes.login.path;
-          url = (new URL(loginPath[0] === '/' ? `.${loginPath}` : `/${loginPath}`, context.options.appBaseUrl)).href;
+          url = resolveUrl(context.options.appBaseUrl, loginPath);
         }
         return res.redirect(appendOptionsToQuery(url, options));
       }
